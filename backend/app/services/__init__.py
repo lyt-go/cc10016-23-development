@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from app.services.base import BaseModuleService
+from app.services import patrol_shift
 from app.services.species_register import SpeciesRegisterService
 from app.services.tracking_device import TrackingDeviceService
 from app.services.location_record import LocationRecordService

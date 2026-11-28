@@ -70,3 +70,12 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .analysis-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 12px 0; }
 .analysis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--brand); min-width: 24px; position: relative; transition: height 0.4s; }
 .analysis-bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+/* 巡护替班领用 */
+.inline-field { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.inline-field input { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; width: 110px; }
+.notice-text { color: #067647; font-size: 13px; margin: 6px 0; }
+.decision-cell { max-width: 280px; color: var(--muted); font-size: 12px; }
+.shift-panel { padding: 10px; background: #fafbfc; border-radius: 8px; }
+.shift-panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.shift-panel-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.shift-panel-grid input, .shift-panel-grid select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }

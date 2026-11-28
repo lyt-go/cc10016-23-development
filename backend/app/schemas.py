@@ -19,6 +19,14 @@ class ActionResult(BaseModel):
     ok: bool
     message: str
     entry: dict[str, Any] | None = None
+    # 替班链路的附加结果：交接建议、领用凭据、巡护日志与收回的备机等。
+    decision: dict[str, Any] | None = None
+    credential: dict[str, Any] | None = None
+    patrol: dict[str, Any] | None = None
+    released_backup: dict[str, Any] | None = None
+    equipment: dict[str, Any] | None = None
+    duplicate: bool | None = None
+    released: bool | None = None
 
 
 class EntryPayload(BaseModel):
@@ -29,3 +37,5 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 需要补充参数的动作用 values 传结构化字段（如巡护ID、备用装备ID）。
+    values: dict[str, Any] = Field(default_factory=dict)

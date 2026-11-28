@@ -14,6 +14,8 @@ export type ModuleMeta = {
   entity: string
   desc: string
   fields: string[]
+  // 登记表单只填这些字段；列表里还可以展示流程固化的只读字段。
+  createFields?: string[]
   statuses: string[]
   actions: string[]
   actionTargets: Record<string, string>

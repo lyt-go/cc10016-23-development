@@ -114,3 +114,52 @@ export async function loadDataQuality(): Promise<any> {
   if (!response.ok) throw new Error('数据质量概览读取失败')
   return await response.json()
 }
+
+// 巡护替班领用 API
+async function shiftRequest(path: string, init?: RequestInit): Promise<any> {
+  const response = await request(`/api/patrol-shift${path}`, init)
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(payload?.detail ?? '巡护替班操作失败')
+  }
+  return payload
+}
+
+export async function listPatrolShifts(): Promise<any[]> {
+  const response = await request('/api/patrol-shift')
+  if (!response.ok) throw new Error('替班工作读取失败')
+  return await response.json()
+}
+
+export async function getPatrolShiftDecision(shiftId: number): Promise<any> {
+  return await shiftRequest(`/${shiftId}/decision`)
+}
+
+export async function reportPatrolRepair(values: Record<string, string | number>): Promise<any> {
+  return await shiftRequest('', {
+    method: 'POST',
+    body: JSON.stringify(values),
+  })
+}
+
+export async function applyPatrolShiftAction(
+  shiftId: number,
+  action: string,
+  values: Record<string, string | number> = {},
+): Promise<any> {
+  const paths: Record<string, string> = {
+    checkout: `/${shiftId}/checkout-backup`,
+    sign: `/${shiftId}/sign-replacement`,
+    release: `/${shiftId}/release-backup`,
+    handover: `/${shiftId}/handover`,
+    attendance: `/${shiftId}/attendance`,
+    acceptance: `/${shiftId}/acceptance`,
+  }
+  const path = paths[action]
+  if (!path) throw new Error(`未知替班动作：${action}`)
+  return await shiftRequest(path, {
+    method: 'POST',
+    body: JSON.stringify(values),
+  })
+}
+

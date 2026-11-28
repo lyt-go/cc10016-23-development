@@ -69,6 +69,50 @@ npm run dev
 | 数据分析 | `data_analysis` | 分析记录 | 分析主题、数据来源、分析方法 |
 | 年度总结 | `annual_summary` | 总结报告 | 报告年份、覆盖物种、主要发现 |
 
+### 巡护替班领用
+
+装备报修后会在 `patrol_record` 与 `equipment_mgmt` 之间排定一条可审计的替班工作，
+数据保存在 `backend/app/services/patrol_shift.py`，不混入 18 个基础业务表的统计口径。
+前端入口是侧栏「巡护替班领用」（`/patrol-shift`），装备管理与巡护记录页也有跳转按钮。
+
+状态机：
+
+```text
+待安排 --签出备机--> 待送达 --班组签收--> 待交接 --领队交接--> 待出勤 --提交出勤--> 已完成
+待安排 --验收合格（原装备可直接交接）--> 待交接
+待送达/待交接 --原装备验收合格且备机未交付--> 待选择 --领队二选一--> 待出勤
+```
+
+关键约束：
+
+- 报修即把原装备置为「待维修」并收回领用资格；只有验收合格回执能恢复资格。
+- 报修重复提交只会合并到一个有效替班工作（同一巡护 / 同一装备都做去重）。
+- 备用装备签出后是「待送达」，未由责任班组签收前不能记入巡护任务。
+- 只有该巡护路段实际负责的班组可以签收/交接替换装备，其他班组会被拒绝。
+- 原装备验收合格且备机已签出但未送达时，领队可选原装备上路，库管可收回未用名额。
+- 同一巡护只兑现一台实际出勤设备；已完成出勤的日志保持原领用凭据，不被迟到回执改写。
+
+接口（`/api/patrol-shift`）：
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/patrol-shift` | 报修并排定替班（也支持 `/repair`、`/report-repair`） |
+| GET | `/api/patrol-shift` | 替班工作列表，可按 `status`/`patrol_id`/`team` 过滤 |
+| GET | `/api/patrol-shift/summary` | 替班工作状态统计 |
+| GET | `/api/patrol-shift/by-patrol/{id}` | 按巡护查有效替班工作 |
+| GET | `/api/patrol-shift/patrol/{id}/equipment` | 查巡护实际出勤装备与领用凭据 |
+| GET | `/api/patrol-shift/{id}/decision` | 领队交接建议（能否按原装备上路/该收备机） |
+| POST | `/api/patrol-shift/{id}/checkout-backup` | 库管签出备用装备（待送达） |
+| POST | `/api/patrol-shift/{id}/sign-replacement` | 责任班组签收替换装备 |
+| POST | `/api/patrol-shift/{id}/release-backup` | 库管收回未用备用名额 |
+| POST | `/api/patrol-shift/{id}/acceptance` 或 `/api/patrol-shift/acceptance` | 维修组验收回执 |
+| POST | `/api/patrol-shift/{id}/handover` | 领队确认交接，选择唯一实际出勤装备 |
+| POST | `/api/patrol-shift/{id}/attendance` | 提交出勤，消费领用凭据并写入巡护日志 |
+
+`patrol_record` 的「提交日志」动作会自动消费该巡护的替班工作；已交接时写入
+`实际出勤装备编号`、`出勤装备来源`、`领用凭据号`、`交接回执号` 等字段。
+
+
 ## 约定
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。
